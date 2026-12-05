@@ -84,42 +84,81 @@
     if (e.key === 'Escape') closeLightbox();
   });
 
-  /* فورم الطلب → واتساب */
+  /* تنبيه النموذج — مفيش أي تواصل حقيقي */
+  var toast = document.getElementById('demoToast');
+  var toastTimer = null;
+
+  function showDemoToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 6000);
+  }
+
+  /* رقم الورشة — سيبه فاضي في النموذج. أول ما تحط الرقم هنا، زرار الواتساب والفورم يشتغلوا. */
+  var SHOP_WHATSAPP = '';
+
+  var fab = document.getElementById('fab');
+  if (fab) {
+    fab.addEventListener('click', function () {
+      if (!SHOP_WHATSAPP) {
+        showDemoToast('زرار الواتساب ده للعرض بس — مفيش رسالة بتتبعت. بيتفعّل أول ما يتحط رقم الورشة.');
+        return;
+      }
+      window.open('https://wa.me/' + SHOP_WHATSAPP + '?text=' +
+        encodeURIComponent('السلام عليكم، عايز أعرف تفاصيل الشغل والسعر.'), '_blank', 'noopener');
+    });
+  }
+
+  /* فورم الطلب — للعرض فقط، مش بيبعت أي حاجة */
   var form = document.getElementById('quoteForm');
   var note = document.getElementById('formNote');
-  var SHOP_WHATSAPP = '201000000000'; /* رقم الورشة — غيّره هنا وفي روابط wa.me */
 
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var nameEl = document.getElementById('name');
       var phoneEl = document.getElementById('phone');
-      var kindEl = document.getElementById('kind');
-      var detailsEl = document.getElementById('details');
-      var name = nameEl.value.trim();
-      var phone = phoneEl.value.trim();
-      var kind = kindEl.value;
-      var details = detailsEl.value.trim();
 
-      if (!name || phone.replace(/\D/g, '').length < 8) {
+      if (!nameEl.value.trim() || phoneEl.value.replace(/\D/g, '').length < 8) {
         note.textContent = 'اكتب الاسم ورقم موبايل صحيح.';
         note.classList.add('is-error');
-        (!name ? nameEl : phoneEl).focus();
+        (!nameEl.value.trim() ? nameEl : phoneEl).focus();
         return;
       }
 
       note.classList.remove('is-error');
+
+      if (!SHOP_WHATSAPP) {
+        note.textContent = 'ده نموذج للعرض — الفورم مش بيبعت أي حاجة لحد. بيتفعّل أول ما يتحط رقم الورشة.';
+        showDemoToast('الفورم للعرض بس — مفيش رسالة بتتبعت لحد.');
+        return;
+      }
+
+      var kindEl = document.getElementById('kind');
+      var detailsEl = document.getElementById('details');
       var lines = [
         'السلام عليكم، عايز أعرف تفاصيل الشغل والسعر.',
-        'الاسم: ' + name,
-        'الموبايل: ' + phone,
-        'نوع الشغل: ' + kind
+        'الاسم: ' + nameEl.value.trim(),
+        'الموبايل: ' + phoneEl.value.trim(),
+        'نوع الشغل: ' + kindEl.value
       ];
-      if (details) lines.push('التفاصيل: ' + details);
+      if (detailsEl.value.trim()) lines.push('التفاصيل: ' + detailsEl.value.trim());
 
-      var url = 'https://wa.me/' + SHOP_WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
-      window.open(url, '_blank', 'noopener');
-      note.textContent = 'فتحنا واتساب برسالة جاهزة. لو مفتحش، كلّمنا على 0100 000 0000.';
+      window.open('https://wa.me/' + SHOP_WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      note.textContent = 'فتحنا واتساب برسالة جاهزة.';
     });
   }
+
+  /* تعويض ارتفاع الهيدر في روابط الأقسام */
+  var siteHeader = document.querySelector('.site-header');
+  function syncHeaderOffset() {
+    if (siteHeader) {
+      document.documentElement.style.scrollPaddingTop = (siteHeader.offsetHeight + 10) + 'px';
+    }
+  }
+  syncHeaderOffset();
+  window.addEventListener('resize', syncHeaderOffset);
+
 })();
